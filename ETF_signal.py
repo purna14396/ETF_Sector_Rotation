@@ -273,10 +273,12 @@ df_rank.index += 1
 # ==========================================================
 
 print("\n" + "_" * 30)
+print("\n")
 
 print("ETF SECTOR ROTATION - WEEKLY REPORT")
 
 print("_" * 30)
+print("\n")
 
 print(
     f"Signal Date              : "
@@ -291,6 +293,7 @@ print(f"NIFTYBEES 200 DMA        : Rs. {bench_sma200:,.2f}")
 
 print("_" * 30)
 
+print("\n")
 
 if is_risk_on:
 
@@ -318,11 +321,7 @@ display_rank = df_rank[
     [
         "ETF",
         "Sector",
-        "Last_Close",
-        "3M_%",
-        "6M_%",
-        "12M_%",
-        "Score"
+        
     ]
 ].copy()
 
@@ -336,6 +335,8 @@ print(display_rank.to_string())
 # ==========================================================
 
 print("\n" + "_" * 30)
+print("\n")
+
 
 print("WEEKLY SECTOR ROTATION SUMMARY")
 
