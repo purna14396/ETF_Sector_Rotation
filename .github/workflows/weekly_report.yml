@@ -1,28 +1,35 @@
 
-name: ETF Telegram Connection Test
+name: ETF Weekly Telegram Report
 
 on:
   schedule:
-    - cron: "* * * * *"
+    # Every Monday at 9:30 AM IST (4:00 AM UTC)
+    - cron: "0 4 * * 1"
+
+  # Allows manual execution from GitHub Actions
   workflow_dispatch:
 
 jobs:
-  test-telegram:
+  weekly-report:
     runs-on: ubuntu-latest
 
     steps:
+      # Step 1: Checkout repository
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Step 2: Setup Python
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
+      # Step 3: Install dependencies
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run ETF script
+      # Step 4: Run ETF strategy and send Telegram report
+      - name: Run ETF Weekly Report
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
