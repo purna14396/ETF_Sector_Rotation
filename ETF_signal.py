@@ -272,11 +272,11 @@ df_rank.index += 1
 # 7. REPORT HEADER - MARKET CONDITION
 # ==========================================================
 
-print("\n" + "-" * 20)
+print("\n" + "_" * 30)
 
 print("ETF SECTOR ROTATION - WEEKLY REPORT")
 
-print("-" * 20)
+print("_" * 30)
 
 print(
     f"Signal Date              : "
@@ -289,7 +289,7 @@ print(f"NIFTYBEES Close          : Rs. {bench_close:,.2f}")
 
 print(f"NIFTYBEES 200 DMA        : Rs. {bench_sma200:,.2f}")
 
-print("-" * 75)
+print("_" * 30)
 
 
 if is_risk_on:
@@ -305,7 +305,7 @@ else:
     print("ACTION                   : EXIT ETFs AND MOVE TO SLICE")
 
 
-print("-" * 20)
+print("_" * 30)
 
 
 # ==========================================================
@@ -335,11 +335,11 @@ print(display_rank.to_string())
 # 9. WEEKLY SECTOR ROTATION SUMMARY
 # ==========================================================
 
-print("\n" + "-" * 20)
+print("\n" + "_" * 30)
 
 print("WEEKLY SECTOR ROTATION SUMMARY")
 
-print("-" * 20)
+print("_" * 30)
 
 
 if is_risk_on:
@@ -381,7 +381,7 @@ else:
 # 10. STRATEGY RULES
 # ==========================================================
 
-print("-" * 20)
+print("_" * 30)
 
 print("\nWEEKLY REPORT COMPLETED.")
 
