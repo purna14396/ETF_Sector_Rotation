@@ -1,7 +1,6 @@
 
 import yfinance as yf
 import pandas as pd
-import numpy as np
 import os
 import sys
 import io
@@ -48,8 +47,6 @@ def send_telegram_report(message):
 
     url = f"https://api.telegram.org/bot{token}/sendMessage"
 
-    # Telegram message limit: 4096 characters.
-    # Keep each message below the limit.
     chunks = [
         message[i:i + 4000]
         for i in range(0, len(message), 4000)
@@ -75,27 +72,12 @@ def send_telegram_report(message):
 
 
 # ==========================================================
-# 2. LIVE STRATEGY SETTINGS
+# 2. STRATEGY SETTINGS
 # ==========================================================
-
-CURRENT_CAPITAL = 100000.0
 
 TOP_N = 2
 
 BENCHMARK_TICKER = "NIFTYBEES.NS"
-
-TXN_COST_PCT = 0.0015
-
-# Enter your existing ETF holdings here.
-# Example:
-# CURRENT_HOLDINGS = {
-#     "BANKBEES.NS": 20,
-#     "GOLDBEES.NS": 15
-# }
-
-CURRENT_HOLDINGS = {}
-
-# ETF universe
 
 ETF_UNIVERSE = [
     "BANKBEES.NS",
@@ -181,8 +163,6 @@ raw_data = raw_data[
 ]
 
 
-# Check benchmark availability
-
 if BENCHMARK_TICKER not in raw_data.columns:
     raise ValueError("NIFTYBEES data unavailable.")
 
@@ -197,8 +177,6 @@ if len(benchmark) < 200:
     raise ValueError("Insufficient NIFTYBEES data for 200 DMA.")
 
 
-# Latest available benchmark trading session
-
 signal_date = benchmark.index[-1]
 
 bench_close = float(benchmark.loc[signal_date])
@@ -212,14 +190,14 @@ if pd.isna(bench_sma200):
 
 
 # ==========================================================
-# 5. MARKET REGIME FILTER
+# 5. MARKET REGIME
 # ==========================================================
 
 is_risk_on = bench_close > bench_sma200
 
 
 # ==========================================================
-# 6. CALCULATE ETF MOMENTUM
+# 6. ETF MOMENTUM CALCULATION
 # ==========================================================
 
 ranking_rows = []
@@ -231,8 +209,6 @@ for ticker in ETF_UNIVERSE:
         print(f"WARNING: {ticker} data unavailable.")
 
         continue
-
-    # Use data available on benchmark signal date
 
     series = raw_data.loc[:signal_date, ticker].dropna()
 
@@ -279,9 +255,7 @@ for ticker in ETF_UNIVERSE:
 
 if len(ranking_rows) < TOP_N:
 
-    raise ValueError(
-        "Not enough ETFs with valid momentum data."
-    )
+    raise ValueError("Not enough ETFs with valid momentum data.")
 
 
 df_rank = pd.DataFrame(ranking_rows)
@@ -295,12 +269,12 @@ df_rank.index += 1
 
 
 # ==========================================================
-# 7. PRINT MARKET CONDITION
+# 7. REPORT HEADER - MARKET CONDITION
 # ==========================================================
 
 print("\n" + "=" * 75)
 
-print("ETF SECTOR ROTATION - LIVE RECOMMENDATION")
+print("ETF SECTOR ROTATION - WEEKLY REPORT")
 
 print("=" * 75)
 
@@ -311,9 +285,9 @@ print(
 
 print(f"Benchmark                : {BENCHMARK_TICKER}")
 
-print(f"NIFTYBEES Close           : Rs. {bench_close:,.2f}")
+print(f"NIFTYBEES Close          : Rs. {bench_close:,.2f}")
 
-print(f"NIFTYBEES 200 DMA         : Rs. {bench_sma200:,.2f}")
+print(f"NIFTYBEES 200 DMA        : Rs. {bench_sma200:,.2f}")
 
 print("-" * 75)
 
@@ -335,10 +309,10 @@ print("=" * 75)
 
 
 # ==========================================================
-# 8. COMPLETE ETF MOMENTUM LEADERBOARD
+# 8. COMPLETE ETF MOMENTUM RANKING
 # ==========================================================
 
-print("\nSECTOR MOMENTUM RANKING")
+print("\nSECTOR MOMENTUM RANKING\n")
 
 display_rank = df_rank[
     [
@@ -358,212 +332,62 @@ print(display_rank.to_string())
 
 
 # ==========================================================
-# 9. GENERATE BUY / SELL RECOMMENDATIONS
+# 9. WEEKLY SECTOR ROTATION SUMMARY
 # ==========================================================
 
 print("\n" + "=" * 75)
 
-print("RECOMMENDED ACTION PLAN")
+print("WEEKLY SECTOR ROTATION SUMMARY")
 
 print("=" * 75)
-
-print(f"Total Portfolio Capital: Rs. {CURRENT_CAPITAL:,.2f}")
 
 
 if is_risk_on:
 
     top_picks = df_rank.head(TOP_N)
 
-    allocation = CURRENT_CAPITAL / TOP_N
+    print("\nTOP 2 SELECTED ETFs\n")
 
-    selected_tickers = top_picks["Ticker"].tolist()
+    for position, (_, row) in enumerate(
+        top_picks.iterrows(), start=1
+    ):
 
-    print("\nRISK ON - TOP 2 ETF ALLOCATION")
-
-    print("-" * 75)
-
-
-    # Exit existing ETFs outside the top 2
-
-    for ticker, current_qty in CURRENT_HOLDINGS.items():
-
-        if ticker not in selected_tickers and current_qty > 0:
-
-            if ticker in raw_data.columns:
-
-                price_series = raw_data.loc[
-                    :signal_date, ticker
-                ].dropna()
-
-                if not price_series.empty:
-
-                    price = float(price_series.iloc[-1])
-
-                    print(
-                        f"SELL  {ticker.replace('.NS', ''):<12} "
-                        f"| Qty: {current_qty} "
-                        f"| Est. Value: "
-                        f"Rs. {current_qty * price:,.2f}"
-                    )
-
-                else:
-
-                    print(
-                        f"WARNING: Cannot calculate sell value "
-                        f"for {ticker}."
-                    )
-
-            else:
-
-                print(
-                    f"WARNING: Price data unavailable for {ticker}."
-                )
-
-
-    print("\nTARGET ETF POSITIONS")
-
-    print("-" * 75)
-
-
-    for _, row in top_picks.iterrows():
-
-        ticker = row["Ticker"]
-
-        price = float(row["Last_Close"])
-
-        current_qty = CURRENT_HOLDINGS.get(ticker, 0)
-
-        # Allow for estimated transaction cost
-
-        target_qty = int(
-            allocation * (1 - TXN_COST_PCT) // price
+        print(
+            f"{position}. {row['ETF']} ({row['Sector']})"
         )
 
-        difference = target_qty - current_qty
+        print(
+            f"   Momentum Score : {row['Score']:.2f}%"
+        )
 
-        target_value = target_qty * price
+        print(
+            f"   Latest Price   : Rs. {row['Last_Close']:,.2f}"
+        )
 
-        print(f"\nETF       : {row['ETF']} ({row['Sector']})")
-
-        print(f"Momentum  : {row['Score']:.2f}%")
-
-        print(f"Price     : Rs. {price:,.2f}")
-
-        print(f"Allocation: Rs. {allocation:,.2f}")
-
-        print(f"Target Qty: {target_qty}")
-
-        print(f"Target Value: Rs. {target_value:,.2f}")
-
-
-        if difference > 0:
-
-            print(
-                f"BUY       : {difference} additional shares"
-            )
-
-        elif difference < 0:
-
-            print(
-                f"SELL      : {abs(difference)} shares to rebalance"
-            )
-
-        else:
-
-            print(
-                "ACTION    : HOLD - Target quantity already reached"
-            )
-
-
-    print("\nRemaining capital should be kept as trading cash.")
-
+        print()
 
 else:
 
-    print("\nRISK OFF - EXIT ALL SECTOR ETF POSITIONS")
+    print("\nMARKET IS IN RISK OFF CONDITION.")
 
-    print("-" * 75)
+    print("No sector ETFs are selected.")
 
+    print("Capital should remain in Slice savings.")
 
-    if CURRENT_HOLDINGS:
-
-        for ticker, quantity in CURRENT_HOLDINGS.items():
-
-            if quantity > 0:
-
-                if ticker in raw_data.columns:
-
-                    series = raw_data.loc[
-                        :signal_date, ticker
-                    ].dropna()
-
-                    if not series.empty:
-
-                        price = float(series.iloc[-1])
-
-                        print(
-                            f"SELL {ticker.replace('.NS', ''):<12} "
-                            f"| Qty: {quantity} "
-                            f"| Estimated Value: "
-                            f"Rs. {quantity * price:,.2f}"
-                        )
-
-                    else:
-
-                        print(
-                            f"WARNING: Price unavailable for {ticker}."
-                        )
-
-                else:
-
-                    print(
-                        f"WARNING: Data unavailable for {ticker}."
-                    )
-
-    else:
-
-        print("No existing ETF holdings supplied.")
-
-
-    print("\nSLICE SAVINGS INSTRUCTION")
-
-    print("Park available portfolio capital in Slice.")
-
-    print(f"Reference Capital: Rs. {CURRENT_CAPITAL:,.2f}")
-
-    print(
-        "Do not buy sector ETFs while the market is below 200 DMA."
-    )
-
-
-print("\n" + "=" * 75)
+    print()
 
 
 # ==========================================================
-# 10. STRATEGY RULES REMINDER
+# 10. STRATEGY RULES
 # ==========================================================
-
-print("STRATEGY RULES")
-
-print("1. Use NIFTYBEES 200 DMA as the market filter.")
-
-print("2. When Risk ON, select the top 2 momentum ETFs.")
-
-print("3. Allocate 50% to each selected ETF.")
-
-print("4. Rebalance only once per month.")
-
-print("5. When Risk OFF, exit sector ETFs and park funds in Slice.")
-
-print("6. Use completed market data; execute orders in the next session.")
 
 print("=" * 75)
 
-print("\nLIVE RECOMMENDATION COMPLETED.")
+print("\nWEEKLY REPORT COMPLETED.")
 
 
 # ==========================================================
-# 11. SEND COMPLETE REPORT TO TELEGRAM
+# 11. SEND REPORT TO TELEGRAM
 # ==========================================================
 
 sys.stdout.flush()
