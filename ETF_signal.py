@@ -272,11 +272,11 @@ df_rank.index += 1
 # 7. REPORT HEADER - MARKET CONDITION
 # ==========================================================
 
-print("\n" + "=" * 75)
+print("\n" + "-" * 20)
 
 print("ETF SECTOR ROTATION - WEEKLY REPORT")
 
-print("=" * 75)
+print("-" * 20)
 
 print(
     f"Signal Date              : "
@@ -305,7 +305,7 @@ else:
     print("ACTION                   : EXIT ETFs AND MOVE TO SLICE")
 
 
-print("=" * 75)
+print("-" * 20)
 
 
 # ==========================================================
@@ -335,11 +335,11 @@ print(display_rank.to_string())
 # 9. WEEKLY SECTOR ROTATION SUMMARY
 # ==========================================================
 
-print("\n" + "=" * 75)
+print("\n" + "-" * 20)
 
 print("WEEKLY SECTOR ROTATION SUMMARY")
 
-print("=" * 75)
+print("-" * 20)
 
 
 if is_risk_on:
@@ -381,7 +381,7 @@ else:
 # 10. STRATEGY RULES
 # ==========================================================
 
-print("=" * 75)
+print("-" * 20)
 
 print("\nWEEKLY REPORT COMPLETED.")
 
