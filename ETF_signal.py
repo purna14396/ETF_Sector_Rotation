@@ -58,7 +58,8 @@ def send_telegram_report(message):
             url,
             data={
                 "chat_id": chat_id,
-                "text": chunk
+                "text": f"<pre>{chunk}</pre>",
+                "parse_mode": "HTML"
             },
             timeout=30
         )
@@ -320,14 +321,23 @@ print("\nSECTOR MOMENTUM RANKING\n")
 display_rank = df_rank[
     [
         "ETF",
-        "Sector",
-        
+        "Sector"
     ]
 ].copy()
 
-display_rank = display_rank.round(2)
+print("+------+----------------+------------------+")
+print("| Rank | ETF            | Sector           |")
+print("+------+----------------+------------------+")
 
-print(display_rank.to_string())
+for rank, row in display_rank.iterrows():
+
+    print(
+        f"| {rank:<4} | "
+        f"{row['ETF']:<14} | "
+        f"{row['Sector']:<16} |"
+    )
+
+print("+------+----------------+------------------+")
 
 
 # ==========================================================
